@@ -428,6 +428,7 @@ export async function resetAllDailyQuotas(): Promise<number> {
 export async function fetchCardsPaginated(params: {
   search?: string;
   status?: CardStatus | "all";
+  cardRole?: CardRole | "all";
   page: number;
   pageSize: number;
 }): Promise<PaginatedResult<CardWithPermissions>> {
@@ -443,6 +444,10 @@ export async function fetchCardsPaginated(params: {
 
   if (params.status && params.status !== "all") {
     query = query.eq("status", params.status);
+  }
+
+  if (params.cardRole && params.cardRole !== "all") {
+    query = query.eq("card_role", params.cardRole);
   }
 
   const q = params.search?.trim();

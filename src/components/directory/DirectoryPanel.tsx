@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { CARD_ROLE_LABELS } from "@/lib/utils/permissions";
 import { formatUidDisplay } from "@/lib/utils/uid";
 import type {
+  CardRole,
   CardStatus,
   CardWithPermissions,
   FacilityRecord,
@@ -17,6 +19,7 @@ interface DirectoryPanelProps {
   onQueryCards: (params: {
     search?: string;
     status?: CardStatus | "all";
+    cardRole?: CardRole | "all";
     page?: number;
   }) => Promise<void>;
   onSelectCardToEdit: (card: CardWithPermissions) => void;
@@ -40,6 +43,7 @@ export function DirectoryPanel({
 }: DirectoryPanelProps) {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<CardStatus | "all">("all");
+  const [roleFilter, setRoleFilter] = useState<CardRole | "all">("all");
   const [isLoadingCards, setIsLoadingCards] = useState(false);
 
   const [newFacilityName, setNewFacilityName] = useState("");
@@ -66,10 +70,20 @@ export function DirectoryPanel({
     };
   }, [onQueryCards]);
 
-  const runSearch = async (nextPage = 1, nextStatus = statusFilter, nextSearch = search) => {
+  const runSearch = async (
+    nextPage = 1,
+    nextStatus = statusFilter,
+    nextRole = roleFilter,
+    nextSearch = search
+  ) => {
     setIsLoadingCards(true);
     try {
-      await onQueryCards({ search: nextSearch, status: nextStatus, page: nextPage });
+      await onQueryCards({
+        search: nextSearch,
+        status: nextStatus,
+        cardRole: nextRole,
+        page: nextPage,
+      });
     } finally {
       setIsLoadingCards(false);
     }
@@ -77,7 +91,7 @@ export function DirectoryPanel({
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    void runSearch(1, statusFilter, search);
+    void runSearch(1, statusFilter, roleFilter, search);
   };
 
   const handleAddFacility = async (e: React.FormEvent) => {
@@ -122,15 +136,30 @@ export function DirectoryPanel({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nama pemilik, ID karyawan, atau UID..."
-            className="sm:col-span-6 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+            className="sm:col-span-4 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
           />
+          <select
+            value={roleFilter}
+            onChange={(e) => {
+              const next = e.target.value as CardRole | "all";
+              setRoleFilter(next);
+              void runSearch(1, statusFilter, next, search);
+            }}
+            aria-label="Filter kategori kartu"
+            className="sm:col-span-3 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+          >
+            <option value="all">Semua Kategori</option>
+            <option value="staff">Staff</option>
+            <option value="non_staff">Non-Staff</option>
+          </select>
           <select
             value={statusFilter}
             onChange={(e) => {
               const next = e.target.value as CardStatus | "all";
               setStatusFilter(next);
-              void runSearch(1, next, search);
+              void runSearch(1, next, roleFilter, search);
             }}
+            aria-label="Filter status kartu"
             className="sm:col-span-3 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
           >
             <option value="all">Semua Status</option>
@@ -141,9 +170,9 @@ export function DirectoryPanel({
           <button
             type="submit"
             disabled={isLoadingCards}
-            className="sm:col-span-3 px-4 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-100 cursor-pointer disabled:opacity-50"
+            className="sm:col-span-2 px-4 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold hover:bg-slate-100 cursor-pointer disabled:opacity-50"
           >
-            {isLoadingCards ? "Memuat..." : "Cari Data"}
+            {isLoadingCards ? "Memuat..." : "Cari"}
           </button>
         </form>
 
@@ -190,8 +219,18 @@ export function DirectoryPanel({
                     <tr key={card.id} className="hover:bg-slate-50/70 transition-colors align-top">
                       <td className="py-3 pr-3">
                         <div className="font-semibold text-slate-900 break-words">{card.owner_name}</div>
-                        <div className="font-mono text-slate-500 text-[11px] sm:text-xs mt-0.5">
-                          {card.employee_id}
+                        <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                          <span className="font-mono text-slate-500 text-[11px] sm:text-xs">
+                            {card.employee_id}
+                          </span>
+                          <span
+                            className={`inline-flex px-1.5 py-0.5 rounded-md border text-[10px] sm:text-[11px] font-semibold ${card.card_role === "staff"
+                                ? "bg-sky-50 text-sky-700 border-sky-200"
+                                : "bg-slate-100 text-slate-700 border-slate-200"
+                              }`}
+                          >
+                            {CARD_ROLE_LABELS[card.card_role === "staff" ? "staff" : "non_staff"]}
+                          </span>
                         </div>
                       </td>
                       <td className="py-3 pr-3 font-mono text-slate-800 break-all">
@@ -329,11 +368,10 @@ export function DirectoryPanel({
                 <button
                   type="button"
                   onClick={() => void onToggleFacility(fac.id, !fac.is_active)}
-                  className={`px-2.5 py-1 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
-                    fac.is_active
+                  className={`px-2.5 py-1 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${fac.is_active
                       ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
                       : "border-slate-200 bg-white text-slate-500 hover:bg-slate-100"
-                  }`}
+                    }`}
                 >
                   {fac.is_active ? "Aktif" : "Nonaktif"}
                 </button>

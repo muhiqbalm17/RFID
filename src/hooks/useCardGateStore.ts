@@ -11,6 +11,7 @@ import {
 } from "@/lib/supabase/repository";
 import type {
   AccessLogRecord,
+  CardRole,
   CardStatus,
   CardWithPermissions,
   FacilityRecord,
@@ -50,9 +51,16 @@ export function useCardGateStore() {
   const activeCardIdRef = useRef<string | null>(null);
   activeCardIdRef.current = activeCard?.id ?? null;
 
-  const cardsQueryRef = useRef<{ search: string; status: CardStatus | "all"; page: number; pageSize: number }>({
+  const cardsQueryRef = useRef<{
+    search: string;
+    status: CardStatus | "all";
+    cardRole: CardRole | "all";
+    page: number;
+    pageSize: number;
+  }>({
     search: "",
     status: "all",
+    cardRole: "all",
     page: 1,
     pageSize: 10,
   });
@@ -76,7 +84,13 @@ export function useCardGateStore() {
 
   const loadCardsDirectory = useCallback(
     async (
-      params?: Partial<{ search: string; status: CardStatus | "all"; page: number; pageSize: number }>,
+      params?: Partial<{
+        search: string;
+        status: CardStatus | "all";
+        cardRole: CardRole | "all";
+        page: number;
+        pageSize: number;
+      }>,
       force = false
     ) => {
       if (!configured) return;
@@ -86,6 +100,7 @@ export function useCardGateStore() {
         cardsLoadedOnce &&
         merged.search === cardsQueryRef.current.search &&
         merged.status === cardsQueryRef.current.status &&
+        merged.cardRole === cardsQueryRef.current.cardRole &&
         merged.page === cardsQueryRef.current.page &&
         merged.pageSize === cardsQueryRef.current.pageSize;
 

@@ -217,3 +217,4 @@ Catatan: Nama tabel inti (`cards`, `access_permissions`, `access_logs`) mengikut
 ### 4. Log Pembaruan Resmi
 - `v1.0`: Implementasi awal lengkap seluruh modul CardGate Access (Dual-Mode Scanner Web NFC + Keyboard Wedge + WebUSB ACR122U + Web Serial, CRUD Hak Akses & Area Dinamis, Read/Write NDEF, serta Riwayat Log & Export CSV).
 - `v1.1`: Penambahan kategori kartu `Staff` vs `Non-Staff` (`card_role`) pada database (`supabase/migrations/002_add_card_role.sql`), form edit profil (`CardProfileEditor`), dan modal daftar baru (`RegisterCardModal`) beserta tombol *"Terapkan Izin Default"*.
+- `v1.2`: Penyelarasan tab **Direktori & Area** (`DirectoryPanel`, `useCardGateStore`, `fetchCardsPaginated`) dengan badge `Staff / Non-Staff` dan filter backend kategori kartu.

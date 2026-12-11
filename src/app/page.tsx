@@ -41,6 +41,7 @@ import {
 } from "@/lib/supabase/repository";
 import { playReaderFeedback } from "@/lib/utils/feedback";
 import { formatUidDisplay, normalizeUid } from "@/lib/utils/uid";
+import type { CardRole, CardStatus, CardWithPermissions, ScanMode } from "@/types/database";
 
 export default function HomePage() {
   const { showToast } = useToast();
