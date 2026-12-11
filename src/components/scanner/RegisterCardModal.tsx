@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { buildRoleDefaultPermissions } from "@/lib/utils/permissions";
 import { formatUidDisplay } from "@/lib/utils/uid";
-import type { CardStatus, FacilityRecord } from "@/types/database";
+import type { CardRole, CardStatus, FacilityRecord } from "@/types/database";
 import { CloseIcon } from "../ui/Icons";
 
 interface RegisterCardModalProps {
@@ -16,6 +17,7 @@ interface RegisterCardModalProps {
     uid: string;
     ownerName: string;
     employeeId: string;
+    cardRole: CardRole;
     status: CardStatus;
     dailyQuotaLimit: number;
     remainingQuota: number;
@@ -36,6 +38,7 @@ export function RegisterCardModal({
 }: RegisterCardModalProps) {
   const [ownerName, setOwnerName] = useState("");
   const [employeeId, setEmployeeId] = useState("");
+  const [cardRole, setCardRole] = useState<CardRole>("non_staff");
   const [status, setStatus] = useState<CardStatus>("active");
   const [dailyQuotaLimit, setDailyQuotaLimit] = useState(1);
   const [expiresAt, setExpiresAt] = useState("");
@@ -46,16 +49,12 @@ export function RegisterCardModal({
     if (!open) return;
     setOwnerName("");
     setEmployeeId(suggestedEmployeeId);
+    setCardRole("non_staff");
     setStatus("active");
     setDailyQuotaLimit(1);
     setExpiresAt("");
     setNotes("");
-
-    const defaults: Record<string, boolean> = {};
-    for (const fac of facilities.filter((f) => f.is_active)) {
-      defaults[fac.code] = fac.code === "GERBANG_UTAMA";
-    }
-    setPermissions(defaults);
+    setPermissions(buildRoleDefaultPermissions("non_staff", facilities));
   }, [open, suggestedEmployeeId, facilities]);
 
   if (!open) return null;
@@ -68,6 +67,7 @@ export function RegisterCardModal({
       uid,
       ownerName,
       employeeId,
+      cardRole,
       status,
       dailyQuotaLimit,
       remainingQuota: dailyQuotaLimit,
@@ -143,6 +143,22 @@ export function RegisterCardModal({
           </label>
 
           <label className="space-y-1 text-xs">
+            <span className="font-medium text-slate-700">Kategori Kartu</span>
+            <select
+              value={cardRole}
+              onChange={(e) => {
+                const nextRole = e.target.value as CardRole;
+                setCardRole(nextRole);
+                setPermissions(buildRoleDefaultPermissions(nextRole, facilities));
+              }}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+            >
+              <option value="non_staff">Non-Staff</option>
+              <option value="staff">Staff</option>
+            </select>
+          </label>
+
+          <label className="space-y-1 text-xs">
             <span className="font-medium text-slate-700">Status Awal</span>
             <select
               value={status}
@@ -177,7 +193,7 @@ export function RegisterCardModal({
             />
           </label>
 
-          <label className="space-y-1 text-xs">
+          <label className="space-y-1 text-xs sm:col-span-2">
             <span className="font-medium text-slate-700">Catatan</span>
             <input
               type="text"

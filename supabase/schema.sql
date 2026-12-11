@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS public.cards (
   uid text NOT NULL UNIQUE,
   owner_name text NOT NULL,
   employee_id text NOT NULL UNIQUE,
+  card_role text NOT NULL DEFAULT 'non_staff' CHECK (card_role IN ('staff', 'non_staff')),
   status text NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'blocked', 'expired')),
   daily_quota_limit integer NOT NULL DEFAULT 1 CHECK (daily_quota_limit >= 0),
   remaining_quota integer NOT NULL DEFAULT 1 CHECK (remaining_quota >= 0),
@@ -41,7 +42,21 @@ CREATE TRIGGER trg_cards_updated_at
 
 CREATE INDEX IF NOT EXISTS idx_cards_uid ON public.cards (uid);
 CREATE INDEX IF NOT EXISTS idx_cards_status ON public.cards (status);
+CREATE INDEX IF NOT EXISTS idx_cards_role ON public.cards (card_role);
 CREATE INDEX IF NOT EXISTS idx_cards_created_at ON public.cards (created_at DESC);
+
+-- Safe migration for existing databases created before card_role was added
+ALTER TABLE public.cards
+  ADD COLUMN IF NOT EXISTS card_role text NOT NULL DEFAULT 'non_staff';
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'cards_card_role_check'
+  ) THEN
+    ALTER TABLE public.cards
+      ADD CONSTRAINT cards_card_role_check CHECK (card_role IN ('staff', 'non_staff'));
+  END IF;
+END $$;
 
 -- 3. Table: facilities (Master area fasilitas dinamis)
 CREATE TABLE IF NOT EXISTS public.facilities (

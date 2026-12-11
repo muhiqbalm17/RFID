@@ -198,7 +198,7 @@ Catatan: Nama tabel inti (`cards`, `access_permissions`, `access_logs`) mengikut
 - **Estetika UI:** Desain Anti-AI Clean & Modern (Slate/Navy, SVG vektor tajam di `src/components/ui/Icons.tsx`, mobile-first, 3 kolom metrik, fluid table).
 
 ### 2. Skema Kolom Database Terkini yang Sedang Berjalan
-- `cards`: `id`, `uid` (UNIQUE), `owner_name`, `employee_id` (UNIQUE), `status` (`active`|`blocked`|`expired`), `daily_quota_limit`, `remaining_quota`, `expires_at`, `last_quota_reset_at`, `notes`, `created_at`, `updated_at`.
+- `cards`: `id`, `uid` (UNIQUE), `owner_name`, `employee_id` (UNIQUE), `card_role` (`staff`|`non_staff`), `status` (`active`|`blocked`|`expired`), `daily_quota_limit`, `remaining_quota`, `expires_at`, `last_quota_reset_at`, `notes`, `created_at`, `updated_at`.
 - `facilities`: `id`, `code` (UNIQUE), `name`, `description`, `is_active`, `sort_order`, `created_at`.
 - `access_permissions`: `id`, `card_id` (FK), `facility_code` (FK), `is_allowed`, `updated_at`.
 - `access_logs`: `id`, `card_id` (FK), `uid`, `owner_name_snapshot`, `device_name`, `scan_mode`, `action_type`, `status` (`allowed`|`denied`), `reason`, `tapped_at`.
@@ -212,6 +212,8 @@ Catatan: Nama tabel inti (`cards`, `access_permissions`, `access_logs`) mengikut
 - **Pemakaian Kuota:** Dilakukan manual oleh operator via tombol `"Gunakan 1 Kuota"` yang memanggil fungsi atomik `use_card_quota`.
 - **Reset Kuota Massal:** Memanggil `reset_all_daily_quotas()` untuk menyamakan `remaining_quota = daily_quota_limit` pada seluruh kartu aktif.
 - **Penomoran ID Karyawan:** Otomatis `EMP-YYYYMM-XXX` (`MAX + 1` pada bulan berjalan melalui `generate_next_employee_id`).
+- **Kategori Kartu (`Staff` vs `Non-Staff`):** Kolom `card_role` (`'staff'` | `'non_staff'`, default `'non_staff'`). Helper `buildRoleDefaultPermissions` (`src/lib/utils/permissions.ts`) menyarankan seluruh area aktif untuk `Staff` atau area umum (`GERBANG_UTAMA`, `KANTIN`) untuk `Non-Staff`.
 
 ### 4. Log Pembaruan Resmi
 - `v1.0`: Implementasi awal lengkap seluruh modul CardGate Access (Dual-Mode Scanner Web NFC + Keyboard Wedge + WebUSB ACR122U + Web Serial, CRUD Hak Akses & Area Dinamis, Read/Write NDEF, serta Riwayat Log & Export CSV).
+- `v1.1`: Penambahan kategori kartu `Staff` vs `Non-Staff` (`card_role`) pada database (`supabase/migrations/002_add_card_role.sql`), form edit profil (`CardProfileEditor`), dan modal daftar baru (`RegisterCardModal`) beserta tombol *"Terapkan Izin Default"*.

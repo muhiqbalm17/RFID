@@ -1,5 +1,7 @@
 export type CardStatus = "active" | "blocked" | "expired";
 
+export type CardRole = "staff" | "non_staff";
+
 export type ScanMode =
   | "web_nfc"
   | "keyboard_wedge"
@@ -16,6 +18,7 @@ export interface CardRecord {
   uid: string;
   owner_name: string;
   employee_id: string;
+  card_role: CardRole;
   status: CardStatus;
   daily_quota_limit: number;
   remaining_quota: number;

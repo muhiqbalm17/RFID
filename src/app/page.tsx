@@ -41,7 +41,6 @@ import {
 } from "@/lib/supabase/repository";
 import { playReaderFeedback } from "@/lib/utils/feedback";
 import { formatUidDisplay, normalizeUid } from "@/lib/utils/uid";
-import type { CardStatus, CardWithPermissions, ScanMode } from "@/types/database";
 
 export default function HomePage() {
   const { showToast } = useToast();
@@ -259,6 +258,7 @@ export default function HomePage() {
     cardId: string;
     ownerName: string;
     employeeId: string;
+    cardRole: CardRole;
     status: CardStatus;
     dailyQuotaLimit: number;
     remainingQuota: number;
@@ -307,6 +307,7 @@ export default function HomePage() {
     uid: string;
     ownerName: string;
     employeeId: string;
+    cardRole: CardRole;
     status: CardStatus;
     dailyQuotaLimit: number;
     remainingQuota: number;

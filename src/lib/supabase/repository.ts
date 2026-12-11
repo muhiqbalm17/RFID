@@ -5,6 +5,7 @@ import type {
   AccessPermissionRecord,
   ActionType,
   CardRecord,
+  CardRole,
   CardStatus,
   CardWithPermissions,
   FacilityRecord,
@@ -267,6 +268,7 @@ export async function registerNewCard(input: {
   uid: string;
   ownerName: string;
   employeeId: string;
+  cardRole: CardRole;
   status: CardStatus;
   dailyQuotaLimit: number;
   remainingQuota: number;
@@ -289,6 +291,7 @@ export async function registerNewCard(input: {
       uid: cleanUid,
       owner_name: cleanName,
       employee_id: cleanEmp,
+      card_role: input.cardRole,
       status: input.status,
       daily_quota_limit: Math.max(0, Math.floor(input.dailyQuotaLimit)),
       remaining_quota: Math.max(0, Math.floor(input.remainingQuota)),
@@ -332,6 +335,7 @@ export async function updateCardAndPermissions(input: {
   cardId: string;
   ownerName: string;
   employeeId: string;
+  cardRole: CardRole;
   status: CardStatus;
   dailyQuotaLimit: number;
   remainingQuota: number;
@@ -351,6 +355,7 @@ export async function updateCardAndPermissions(input: {
     .update({
       owner_name: cleanName,
       employee_id: cleanEmp,
+      card_role: input.cardRole,
       status: input.status,
       daily_quota_limit: Math.max(0, Math.floor(input.dailyQuotaLimit)),
       remaining_quota: Math.max(0, Math.floor(input.remainingQuota)),

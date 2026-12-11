@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { buildRoleDefaultPermissions, CARD_ROLE_LABELS } from "@/lib/utils/permissions";
 import { formatUidDisplay, isCardExpiredByDate } from "@/lib/utils/uid";
 import type {
+  CardRole,
   CardStatus,
   CardWithPermissions,
   DecodedNdefRecord,
@@ -20,6 +22,7 @@ interface CardProfileEditorProps {
     cardId: string;
     ownerName: string;
     employeeId: string;
+    cardRole: CardRole;
     status: CardStatus;
     dailyQuotaLimit: number;
     remainingQuota: number;
@@ -43,6 +46,7 @@ export function CardProfileEditor({
 }: CardProfileEditorProps) {
   const [ownerName, setOwnerName] = useState("");
   const [employeeId, setEmployeeId] = useState("");
+  const [cardRole, setCardRole] = useState<CardRole>("non_staff");
   const [status, setStatus] = useState<CardStatus>("active");
   const [dailyQuotaLimit, setDailyQuotaLimit] = useState(1);
   const [remainingQuota, setRemainingQuota] = useState(1);
@@ -54,6 +58,7 @@ export function CardProfileEditor({
     if (!card) return;
     setOwnerName(card.owner_name);
     setEmployeeId(card.employee_id);
+    setCardRole(card.card_role === "staff" ? "staff" : "non_staff");
     setStatus(card.status);
     setDailyQuotaLimit(card.daily_quota_limit);
     setRemainingQuota(card.remaining_quota);
@@ -116,6 +121,7 @@ export function CardProfileEditor({
       cardId: card.id,
       ownerName,
       employeeId,
+      cardRole,
       status,
       dailyQuotaLimit,
       remainingQuota,
@@ -180,7 +186,18 @@ export function CardProfileEditor({
           <div className="text-sm sm:text-base font-semibold text-slate-900 break-words">
             {card.owner_name}
           </div>
-          <div className="text-xs font-mono text-slate-600">{card.employee_id}</div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-mono text-slate-600">{card.employee_id}</span>
+            <span
+              className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+                card.card_role === "staff"
+                  ? "bg-sky-50 text-sky-700 border-sky-200"
+                  : "bg-slate-100 text-slate-700 border-slate-200"
+              }`}
+            >
+              {CARD_ROLE_LABELS[card.card_role === "staff" ? "staff" : "non_staff"]}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -258,6 +275,18 @@ export function CardProfileEditor({
           </label>
 
           <label className="space-y-1.5 text-xs">
+            <span className="font-medium text-slate-700">Kategori Kartu</span>
+            <select
+              value={cardRole}
+              onChange={(e) => setCardRole(e.target.value as CardRole)}
+              className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900 transition-all"
+            >
+              <option value="non_staff">Non-Staff</option>
+              <option value="staff">Staff</option>
+            </select>
+          </label>
+
+          <label className="space-y-1.5 text-xs">
             <span className="font-medium text-slate-700">Status Kartu</span>
             <select
               value={status}
@@ -307,8 +336,17 @@ export function CardProfileEditor({
 
         {/* Dynamic Area Facility Toggles */}
         <div className="space-y-2.5">
-          <div className="text-xs font-semibold text-slate-700">
-            Hak Akses per Area / Fasilitas
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs font-semibold text-slate-700">
+              Hak Akses per Area / Fasilitas
+            </div>
+            <button
+              type="button"
+              onClick={() => setPermissions(buildRoleDefaultPermissions(cardRole, facilities))}
+              className="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-xs font-medium hover:bg-slate-100 transition-colors cursor-pointer"
+            >
+              Terapkan Izin Default {CARD_ROLE_LABELS[cardRole]}
+            </button>
           </div>
           {activeFacilities.length === 0 ? (
             <p className="text-xs text-slate-500">
